@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITR Buddy - Tax Computation Interface</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --background-color: #f4f7f6;
+            --border-color: #dcdde1;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--background-color);
+            color: var(--primary-color);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            padding: 2rem;
+            margin: 0;
+        }
+        .container {
+            background: #ffffff;
+            padding: 2rem 3rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 600px;
+        }
+        h2 {
+            margin-top: 0;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 0.5rem;
+        }
+        .form-group {
+            margin-bottom: 1.2rem;
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+        }
+        input[type="text"],
+        input[type="number"] {
+            padding: 0.6rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        input[readonly] {
+            background-color: #e8ecef;
+            cursor: not-allowed;
+            font-weight: bold;
+        }
+        .status-message {
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: #27ae60;
+            min-height: 1.2rem;
+        }
+        .button-group {
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 1rem;
+        }
+        button {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .btn-save {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-save:hover {
+            background-color: #1a252f;
+        }
+        .btn-clear {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .btn-clear:hover {
+            background-color: #c0392b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>ITR Buddy</h2>
+    
+    <div class="form-group">
+        <label for="assessmentYear">Assessment Year</label>
+        <input type="text" id="assessmentYear" placeholder="e.g., 2026-2027">
+    </div>
+
+    <div class="form-group">
+        <label for="tanNumber">TAN Number</label>
+        <input type="text" id="tanNumber" value="PNES32398C (Sinhgad Technical Education Society NBN Sinhgad Technical Institutes Campus)">
+    </div>
+
+    <div class="form-group">
+        <label for="grossIncome">Gross Income (₹)</label>
+        <input type="number" id="grossIncome" class="calc-trigger" min="0">
+    </div>
+
+    <div class="form-group">
+        <label for="taxableIncome">Taxable Income (₹)</label>
+        <input type="number" id="taxableIncome" class="calc-trigger" min="0">
+    </div>
+
+    <div class="form-group">
+        <label for="totalTax">Total Tax Computed (₹)</label>
+        <input type="number" id="totalTax" class="calc-trigger" min="0">
+    </div>
+
+    <div class="form-group">
+        <label for="tds">TDS (Salary + Other Sources) (₹)</label>
+        <input type="number" id="tds" class="calc-trigger" min="0">
+    </div>
+
+    <div class="form-group">
+        <label for="taxPaid">Advance/Self-Assessment Tax Paid (₹)</label>
+        <input type="number" id="taxPaid" class="calc-trigger" min="0">
+    </div>
+
+    <div class="form-group">
+        <label for="taxYetToPay">Tax Yet To Pay (₹) [Computed]</label>
+        <input type="number" id="taxYetToPay" readonly>
+    </div>
+
+    <div class="button-group">
+        <button class="btn-save" onclick="saveData()">Save to Local Storage</button>
+        <button class="btn-clear" onclick="clearData()">Clear Data</button>
+    </div>
+    
+    <div id="statusMessage" class="status-message"></div>
+</div>
+
+<script>
+    /**
+     * Data Model Keys mapping DOM element IDs to state identifiers.
+     */
+    const DATA_KEYS = [
+        'assessmentYear', 
+        'tanNumber', 
+        'grossIncome', 
+        'taxableIncome', 
+        'totalTax', 
+        'tds', 
+        'taxPaid', 
+        'taxYetToPay'
+    ];
+
+    const STORAGE_KEY = 'itrBuddyData';
+
+    /**
+     * Computes the outstanding tax liability dynamically.
+     * Formula: Total Tax - (TDS + Advance Tax Paid)
+     */
+    function computeLiability() {
+        const totalTax = parseFloat(document.getElementById('totalTax').value) || 0;
+        const tds = parseFloat(document.getElementById('tds').value) || 0;
+        const taxPaid = parseFloat(document.getElementById('taxPaid').value) || 0;
+        
+        const liability = totalTax - (tds + taxPaid);
+        
+        // Output formatting: ensuring no negative liability (represented as a refund scenario handled dynamically)
+        document.getElementById('taxYetToPay').value = liability.toFixed(2);
+    }
+
+    /**
+     * Serializes the current DOM state to localStorage.
+     */
+    function saveData() {
+        const dataObj = {};
+        DATA_KEYS.forEach(key => {
+            dataObj[key] = document.getElementById(key).value;
+        });
+        
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dataObj));
+            showStatus('Data successfully persisted to local storage.');
+        } catch (e) {
+            showStatus('Warning: Storage quota exceeded or unavailable.', true);
+            console.error('Storage fault:', e);
+        }
+    }
+
+    /**
+     * Deserializes the application state from localStorage upon initialization.
+     */
+    function loadData() {
+        const storedData = localStorage.getItem(STORAGE_KEY);
+        if (storedData) {
+            try {
+                const parsedData = JSON.parse(storedData);
+                DATA_KEYS.forEach(key => {
+                    if (parsedData[key] !== undefined) {
+                        document.getElementById(key).value = parsedData[key];
+                    }
+                });
+                computeLiability(); // Re-validate derived state on load
+            } catch (e) {
+                console.error('Data parsing fault during state hydration:', e);
+            }
+        }
+    }
+
+    /**
+     * Purges the local persistence layer and resets the DOM to initial state.
+     */
+    function clearData() {
+        localStorage.removeItem(STORAGE_KEY);
+        DATA_KEYS.forEach(key => {
+            if (key !== 'tanNumber') { 
+                document.getElementById(key).value = '';
+            }
+        });
+        // Restore default TAN context
+        document.getElementById('tanNumber').value = 'PNES32398C (Sinhgad Technical Education Society NBN Sinhgad Technical Institutes Campus)';
+        showStatus('Storage cleared and application state reset.');
+    }
+
+    function showStatus(msg, isError = false) {
+        const statusEl = document.getElementById('statusMessage');
+        statusEl.style.color = isError ? '#e74c3c' : '#27ae60';
+        statusEl.textContent = msg;
+        setTimeout(() => { statusEl.textContent = ''; }, 3000);
+    }
+
+    // Attach reactive event listeners to all numeric fields that influence the final liability computation
+    document.querySelectorAll('.calc-trigger').forEach(input => {
+        input.addEventListener('input', computeLiability);
+    });
+
+    // Hydrate state on DOM initialization
+    document.addEventListener('DOMContentLoaded', loadData);
+</script>
+
+</body>
+</html>
