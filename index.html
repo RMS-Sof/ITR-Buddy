@@ -3,251 +3,278 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ITR Buddy - Tax Computation Interface</title>
+    <title>ITR Buddy</title>
     <style>
         :root {
             --primary-color: #2c3e50;
-            --background-color: #f4f7f6;
-            --border-color: #dcdde1;
+            --bg-color: #f8f9fa;
+            --border-color: #dee2e6;
+            --readonly-bg: #e9ecef;
         }
         body {
-            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--background-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
             color: var(--primary-color);
             line-height: 1.6;
+            padding: 20px;
             display: flex;
             justify-content: center;
-            padding: 2rem;
-            margin: 0;
         }
         .container {
             background: #ffffff;
-            padding: 2rem 3rem;
+            padding: 30px;
             border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
             width: 100%;
             max-width: 600px;
         }
-        h2 {
-            margin-top: 0;
+        h1 {
+            text-align: center;
             border-bottom: 2px solid var(--primary-color);
-            padding-bottom: 0.5rem;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .employer-info {
+            background-color: #e8f4f8;
+            padding: 15px;
+            border-left: 4px solid #17a2b8;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            font-size: 0.95em;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
         }
         .form-group {
-            margin-bottom: 1.2rem;
             display: flex;
             flex-direction: column;
         }
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
         label {
             font-weight: 600;
-            margin-bottom: 0.4rem;
-            font-size: 0.9rem;
+            margin-bottom: 5px;
+            font-size: 0.9em;
         }
-        input[type="text"],
-        input[type="number"] {
-            padding: 0.6rem;
+        input {
+            padding: 10px;
             border: 1px solid var(--border-color);
             border-radius: 4px;
-            font-size: 1rem;
-            transition: border-color 0.2s;
+            font-size: 1em;
+            transition: border-color 0.3s;
         }
-        input[type="text"]:focus,
-        input[type="number"]:focus {
+        input:focus {
             outline: none;
-            border-color: var(--primary-color);
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
         }
         input[readonly] {
-            background-color: #e8ecef;
-            cursor: not-allowed;
+            background-color: var(--readonly-bg);
             font-weight: bold;
+            color: #495057;
+            cursor: not-allowed;
         }
-        .status-message {
-            margin-top: 1rem;
-            font-size: 0.85rem;
-            color: #27ae60;
-            min-height: 1.2rem;
-        }
-        .button-group {
-            margin-top: 1.5rem;
-            display: flex;
-            gap: 1rem;
+        .actions {
+            margin-top: 25px;
+            text-align: center;
         }
         button {
-            padding: 0.6rem 1.2rem;
+            background-color: #dc3545;
+            color: white;
             border: none;
+            padding: 10px 20px;
             border-radius: 4px;
             cursor: pointer;
-            font-weight: 600;
-            transition: background 0.2s;
+            font-size: 1em;
+            transition: background-color 0.3s;
         }
-        .btn-save {
-            background-color: var(--primary-color);
-            color: white;
+        button:hover {
+            background-color: #c82333;
         }
-        .btn-save:hover {
-            background-color: #1a252f;
-        }
-        .btn-clear {
-            background-color: #e74c3c;
-            color: white;
-        }
-        .btn-clear:hover {
-            background-color: #c0392b;
+        .section-title {
+            grid-column: 1 / -1;
+            margin-top: 15px;
+            font-size: 1.1em;
+            color: #6c757d;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 5px;
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>ITR Buddy</h2>
+    <h1>ITR Buddy</h1>
     
-    <div class="form-group">
-        <label for="assessmentYear">Assessment Year</label>
-        <input type="text" id="assessmentYear" placeholder="e.g., 2026-2027">
+    <div class="employer-info">
+        <strong>Employer:</strong> Sinhgad Technical Education Society NBN Sinhgad Technical Institutes Campus<br>
+        <strong>TAN:</strong> PNES32398C
     </div>
 
-    <div class="form-group">
-        <label for="tanNumber">TAN Number</label>
-        <input type="text" id="tanNumber" value="PNES32398C (Sinhgad Technical Education Society NBN Sinhgad Technical Institutes Campus)">
-    </div>
+    <form id="itrForm" class="form-grid">
+        
+        <div class="section-title">Income Details</div>
+        
+        <div class="form-group">
+            <label for="salaryGross">Salary Gross (₹)</label>
+            <input type="number" id="salaryGross" class="itr-input" min="0" step="0.01">
+        </div>
+        
+        <div class="form-group">
+            <label for="otherIncome">Other Income (₹)</label>
+            <input type="number" id="otherIncome" class="itr-input" min="0" step="0.01">
+        </div>
 
-    <div class="form-group">
-        <label for="grossIncome">Gross Income (₹)</label>
-        <input type="number" id="grossIncome" class="calc-trigger" min="0">
-    </div>
+        <div class="form-group full-width">
+            <label for="chargeableSalary">Chargeable Salary Income (₹)</label>
+            <input type="number" id="chargeableSalary" class="itr-input" min="0" step="0.01">
+        </div>
 
-    <div class="form-group">
-        <label for="taxableIncome">Taxable Income (₹)</label>
-        <input type="number" id="taxableIncome" class="calc-trigger" min="0">
-    </div>
+        <div class="section-title">Tax Deduction Details</div>
 
-    <div class="form-group">
-        <label for="totalTax">Total Tax Computed (₹)</label>
-        <input type="number" id="totalTax" class="calc-trigger" min="0">
-    </div>
+        <div class="form-group">
+            <label for="salaryTds">Salary TDS (₹)</label>
+            <input type="number" id="salaryTds" class="itr-input" min="0" step="0.01">
+        </div>
 
-    <div class="form-group">
-        <label for="tds">TDS (Salary + Other Sources) (₹)</label>
-        <input type="number" id="tds" class="calc-trigger" min="0">
-    </div>
+        <div class="form-group">
+            <label for="otherTds">Other TDS (₹)</label>
+            <input type="number" id="otherTds" class="itr-input" min="0" step="0.01">
+        </div>
 
-    <div class="form-group">
-        <label for="taxPaid">Advance/Self-Assessment Tax Paid (₹)</label>
-        <input type="number" id="taxPaid" class="calc-trigger" min="0">
-    </div>
+        <div class="form-group">
+            <label for="totalTax">Total Tax Computed (₹)</label>
+            <input type="number" id="totalTax" class="itr-input" min="0" step="0.01">
+        </div>
 
-    <div class="form-group">
-        <label for="taxYetToPay">Tax Yet To Pay (₹) [Computed]</label>
-        <input type="number" id="taxYetToPay" readonly>
-    </div>
+        <div class="form-group">
+            <label for="taxPaid">Tax Already Paid (₹)</label>
+            <input type="number" id="taxPaid" class="itr-input" min="0" step="0.01">
+        </div>
 
-    <div class="button-group">
-        <button class="btn-save" onclick="saveData()">Save to Local Storage</button>
-        <button class="btn-clear" onclick="clearData()">Clear Data</button>
+        <div class="section-title">Calculated Results</div>
+
+        <div class="form-group">
+            <label for="totalGrossIncome">Total Gross Income (₹)</label>
+            <input type="text" id="totalGrossIncome" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="taxPending">Tax Pending (₹)</label>
+            <input type="text" id="taxPending" readonly>
+        </div>
+
+    </form>
+
+    <div class="actions">
+        <button type="button" onclick="clearData()">Clear Local Data</button>
     </div>
-    
-    <div id="statusMessage" class="status-message"></div>
 </div>
 
 <script>
     /**
-     * Data Model Keys mapping DOM element IDs to state identifiers.
+     * Core Application Logic for ITR Buddy
+     * Implements local state management and reactive calculations.
      */
-    const DATA_KEYS = [
-        'assessmentYear', 
-        'tanNumber', 
-        'grossIncome', 
-        'taxableIncome', 
-        'totalTax', 
-        'tds', 
-        'taxPaid', 
-        'taxYetToPay'
-    ];
-
-    const STORAGE_KEY = 'itrBuddyData';
-
-    /**
-     * Computes the outstanding tax liability dynamically.
-     * Formula: Total Tax - (TDS + Advance Tax Paid)
-     */
-    function computeLiability() {
-        const totalTax = parseFloat(document.getElementById('totalTax').value) || 0;
-        const tds = parseFloat(document.getElementById('tds').value) || 0;
-        const taxPaid = parseFloat(document.getElementById('taxPaid').value) || 0;
+    document.addEventListener('DOMContentLoaded', () => {
+        const inputs = document.querySelectorAll('.itr-input');
         
-        const liability = totalTax - (tds + taxPaid);
-        
-        // Output formatting: ensuring no negative liability (represented as a refund scenario handled dynamically)
-        document.getElementById('taxYetToPay').value = liability.toFixed(2);
-    }
-
-    /**
-     * Serializes the current DOM state to localStorage.
-     */
-    function saveData() {
-        const dataObj = {};
-        DATA_KEYS.forEach(key => {
-            dataObj[key] = document.getElementById(key).value;
+        // Bind event listeners for reactive updates
+        inputs.forEach(input => {
+            input.addEventListener('input', () => {
+                calculateFields();
+                saveToLocalStorage();
+            });
         });
-        
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(dataObj));
-            showStatus('Data successfully persisted to local storage.');
-        } catch (e) {
-            showStatus('Warning: Storage quota exceeded or unavailable.', true);
-            console.error('Storage fault:', e);
-        }
-    }
 
-    /**
-     * Deserializes the application state from localStorage upon initialization.
-     */
-    function loadData() {
-        const storedData = localStorage.getItem(STORAGE_KEY);
-        if (storedData) {
-            try {
-                const parsedData = JSON.parse(storedData);
-                DATA_KEYS.forEach(key => {
-                    if (parsedData[key] !== undefined) {
-                        document.getElementById(key).value = parsedData[key];
-                    }
-                });
-                computeLiability(); // Re-validate derived state on load
-            } catch (e) {
-                console.error('Data parsing fault during state hydration:', e);
-            }
-        }
-    }
-
-    /**
-     * Purges the local persistence layer and resets the DOM to initial state.
-     */
-    function clearData() {
-        localStorage.removeItem(STORAGE_KEY);
-        DATA_KEYS.forEach(key => {
-            if (key !== 'tanNumber') { 
-                document.getElementById(key).value = '';
-            }
-        });
-        // Restore default TAN context
-        document.getElementById('tanNumber').value = 'PNES32398C (Sinhgad Technical Education Society NBN Sinhgad Technical Institutes Campus)';
-        showStatus('Storage cleared and application state reset.');
-    }
-
-    function showStatus(msg, isError = false) {
-        const statusEl = document.getElementById('statusMessage');
-        statusEl.style.color = isError ? '#e74c3c' : '#27ae60';
-        statusEl.textContent = msg;
-        setTimeout(() => { statusEl.textContent = ''; }, 3000);
-    }
-
-    // Attach reactive event listeners to all numeric fields that influence the final liability computation
-    document.querySelectorAll('.calc-trigger').forEach(input => {
-        input.addEventListener('input', computeLiability);
+        // Initialize application state
+        loadFromLocalStorage();
     });
 
-    // Hydrate state on DOM initialization
-    document.addEventListener('DOMContentLoaded', loadData);
+    /**
+     * Safely parses numeric input, coercing empty/invalid strings to 0.
+     * @param {string} id - The DOM element ID
+     * @returns {number} The parsed float value
+     */
+    function getNumericValue(id) {
+        const value = document.getElementById(id).value;
+        const parsed = parseFloat(value);
+        return isNaN(parsed) ? 0 : parsed;
+    }
+
+    /**
+     * Executes business logic computations and updates the DOM.
+     */
+    function calculateFields() {
+        const salaryGross = getNumericValue('salaryGross');
+        const otherIncome = getNumericValue('otherIncome');
+        const totalTax = getNumericValue('totalTax');
+        const taxPaid = getNumericValue('taxPaid');
+
+        // Logic: Total Gross Income = Salary Gross + other Income
+        const totalGrossIncome = salaryGross + otherIncome;
+        
+        // Logic: Tax pending = Total tax - Tax paid
+        const taxPending = totalTax - taxPaid;
+
+        // Formatting to 2 decimal places for financial data representation
+        document.getElementById('totalGrossIncome').value = totalGrossIncome.toFixed(2);
+        document.getElementById('taxPending').value = taxPending.toFixed(2);
+    }
+
+    /**
+     * Persists current form state to Web Storage API (localStorage).
+     */
+    function saveToLocalStorage() {
+        const data = {
+            salaryGross: document.getElementById('salaryGross').value,
+            otherIncome: document.getElementById('otherIncome').value,
+            chargeableSalary: document.getElementById('chargeableSalary').value,
+            salaryTds: document.getElementById('salaryTds').value,
+            otherTds: document.getElementById('otherTds').value,
+            totalTax: document.getElementById('totalTax').value,
+            taxPaid: document.getElementById('taxPaid').value
+        };
+        localStorage.setItem('itrBuddyData', JSON.stringify(data));
+    }
+
+    /**
+     * Hydrates the DOM form from Web Storage API (localStorage) upon initialization.
+     */
+    function loadFromLocalStorage() {
+        const storedData = localStorage.getItem('itrBuddyData');
+        if (storedData) {
+            try {
+                const data = JSON.parse(storedData);
+                document.getElementById('salaryGross').value = data.salaryGross || '';
+                document.getElementById('otherIncome').value = data.otherIncome || '';
+                document.getElementById('chargeableSalary').value = data.chargeableSalary || '';
+                document.getElementById('salaryTds').value = data.salaryTds || '';
+                document.getElementById('otherTds').value = data.otherTds || '';
+                document.getElementById('totalTax').value = data.totalTax || '';
+                document.getElementById('taxPaid').value = data.taxPaid || '';
+                
+                // Trigger calculation immediately after hydration
+                calculateFields();
+            } catch (e) {
+                console.error("Data integrity error during localStorage parsing.", e);
+            }
+        }
+    }
+
+    /**
+     * Purges local state and resets the interface.
+     */
+    function clearData() {
+        if(confirm("Are you sure you want to clear all entered tax data?")) {
+            localStorage.removeItem('itrBuddyData');
+            document.getElementById('itrForm').reset();
+            calculateFields(); // Reset calculated fields to 0.00
+        }
+    }
 </script>
 
 </body>
